@@ -43,12 +43,13 @@ export async function getDataQualityMetrics(tableName: string, connectionId: str
     };
 
     for (const col of schema) {
-      if (col.isForeignKey && col.referencesTable) {
+      if (col.isForeignKey && col.referencesTable && col.referencesColumn) {
+        const referenceColumn = col.referencesColumn;
         const parent = getTable(col.referencesTable, connectionId);
-        const parentIds = new Set(parent?.rows.map((row) => row[col.referencesColumn]) ?? []);
+        const parentIds = new Set(parent?.rows.map((row) => row[referenceColumn]) ?? []);
         const orphanCount = table.rows.filter((row) => row[col.name] !== null && !parentIds.has(row[col.name])).length;
         results.orphans.push({ type: "integrity_check", orphan_count: orphanCount, affected_table: tableName, fk_column: col.name });
-        queries.push({ type: `Orphan Check (${col.name})`, query: `Checked ${tableName}.${col.name} against ${col.referencesTable}.${col.referencesColumn}` });
+        queries.push({ type: `Orphan Check (${col.name})`, query: `Checked ${tableName}.${col.name} against ${col.referencesTable}.${referenceColumn}` });
       }
     }
 

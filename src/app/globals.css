@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* [project]/src/app/globals.css [app-client] (css) */
 @layer properties {
   @supports (((-webkit-hyphens: none)) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color: rgb(from red r g b)))) {
@@ -556,8 +560,6 @@
     background: hsl(var(--muted-foreground));
   }
 }
-
-@layer components;
 
 @layer utilities {
   .pointer-events-none {

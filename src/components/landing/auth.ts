@@ -52,7 +52,12 @@ async function signOut(options?: { fetchOptions?: { onSuccess?: () => void } }) 
   return { success: true };
 }
 
-async function signInSocial(options?: { callbackURL?: string; newUserCallbackURL?: string }) {
+async function signInSocial(options?: {
+  provider?: string;
+  callbackURL?: string;
+  newUserCallbackURL?: string;
+  errorCallbackURL?: string;
+}) {
   writeSession(defaultSession);
   if (typeof window !== "undefined") {
     window.location.href = options?.callbackURL || options?.newUserCallbackURL || "/dashboard";

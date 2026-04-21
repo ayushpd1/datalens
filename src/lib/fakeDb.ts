@@ -798,7 +798,7 @@ function normalizeReadOnlyQuery(sqlText: string) {
   return sanitized;
 }
 
-function translateReadOnlyQuery(sqlText: string, ref?: string) {
+function translateReadOnlyQuery(sqlText: string, ref?: string): string {
   const query = normalizeReadOnlyQuery(sqlText);
 
   const showTablesMatch = query.match(/^\s*SHOW\s+TABLES\s*$/i);
@@ -820,7 +820,7 @@ function translateReadOnlyQuery(sqlText: string, ref?: string) {
     return query;
   }
 
-  const explainMatch = query.match(/^\s*EXPLAIN\s+(.+)$/is);
+  const explainMatch = query.match(/^\s*EXPLAIN\s+([\s\S]+)$/i);
   if (explainMatch) {
     const innerQuery = translateReadOnlyQuery(explainMatch[1], ref);
     return `EXPLAIN QUERY PLAN ${innerQuery}`;

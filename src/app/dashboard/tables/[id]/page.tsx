@@ -55,7 +55,7 @@ const DashboardTables = ({ params }: { params: Promise<{ id: string }> }) => {
           return {
             name,
             columns: columns as string[],
-            rowCount: countObj ? parseInt(countObj.row_count) : 0,
+            rowCount: countObj ? Number(countObj.row_count) : 0,
           };
         });
 

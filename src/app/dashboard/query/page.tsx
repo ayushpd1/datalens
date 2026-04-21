@@ -14,6 +14,10 @@ SELECT *
 FROM companies
 LIMIT 25;`;
 
+function stripLeadingSqlComments(sql: string) {
+  return sql.replace(/^\s*(?:(?:--[^\n]*\n)|(?:\/\*[\s\S]*?\*\/\s*))*/, "").trimStart();
+}
+
 export default function QueryPage() {
   const { data: session } = authClient.useSession();
   const [connections, setConnections]         = useState<any[]>([]);
@@ -48,6 +52,7 @@ export default function QueryPage() {
   const execute = async () => {
     const sql = sqlText.trim();
     if (!sql) return;
+    const normalizedSql = stripLeadingSqlComments(sql);
 
     // Use fallback URI if no connection selected yet
     const connToUse = selectedConn || (connections[0]?.id ?? "");
@@ -57,8 +62,8 @@ export default function QueryPage() {
     }
     if (connToUse !== selectedConn) setSelectedConn(connToUse);
 
-    const readOnly = /^\s*(SELECT|WITH|SHOW|DESCRIBE|EXPLAIN)\b/i;
-    if (!readOnly.test(sql)) {
+    const readOnly = /^(SELECT|WITH|SHOW|DESCRIBE|EXPLAIN)\b/i;
+    if (!readOnly.test(normalizedSql)) {
       setError("Security: Only read-only queries are permitted (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN).");
       return;
     }
@@ -86,7 +91,7 @@ export default function QueryPage() {
         setResults(data);
         if (data.length === 0) setError("Query returned 0 rows.");
 
-        const tableMatch = sql.match(/FROM\s+(\w+)/i);
+        const tableMatch = normalizedSql.match(/FROM\s+(\w+)/i);
         if (tableMatch?.[1]) fetchQuality(tableMatch[1], connToUse);
       } else {
         setError(dbRes.error || "Query execution failed.");

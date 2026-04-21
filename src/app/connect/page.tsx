@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, Loader2, Lock, Database, Zap, Shield, AlertCircle } from "lucide-react";
 import { SiPostgresql, SiMysql, SiSnowflake } from "react-icons/si";
 import { getDatabaseMetadata } from "../../actions/db";
@@ -22,7 +22,7 @@ const placeholders: Record<string, string> = {
   postgresql: "postgresql://user:password@localhost:5432/dbname",
 };
 
-export default function ConnectPage() {
+function ConnectPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { data: session } = authClient.useSession();
@@ -223,5 +223,13 @@ export default function ConnectPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function ConnectPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen ambient-bg" />}>
+      <ConnectPageContent />
+    </Suspense>
   );
 }
